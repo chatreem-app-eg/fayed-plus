@@ -1,9 +1,10 @@
 import { HashRouter, Routes, Route, NavLink, useLocation } from 'react-router-dom'
-import { Home as HomeIcon, PlusCircle, MessageCircle, User, Moon, Sun, TrendingDown } from 'lucide-react'
+import { Home as HomeIcon, PlusCircle, MessageCircle, User, Moon, Sun, TrendingDown, Wrench } from 'lucide-react'
 import { AppProvider, useApp } from './hooks/useApp'
 import Onboarding from './pages/Onboarding'
 import MarketPrices from './pages/MarketPrices'
 import ProductDetail from './pages/ProductDetail'
+import Workers from './pages/Workers'
 import Home from './pages/Home'
 import ListingDetail from './pages/ListingDetail'
 import AddListing from './pages/AddListing'
@@ -16,6 +17,7 @@ const LOGO = 'logo.png'
 const TABS = [
   { to: '/', icon: HomeIcon, label: 'tabHome' },
   { to: '/prices', icon: TrendingDown, label: 'tabPrices' },
+  { to: '/workers', icon: Wrench, label: 'tabWorkers' },
   { to: '/chats', icon: MessageCircle, label: 'tabChats' },
   { to: '/add', icon: PlusCircle, label: 'tabAdd', center: true },
   { to: '/profile', icon: User, label: 'tabProfile' },
@@ -66,7 +68,7 @@ function BottomNav() {
               key={tab.to}
               to={tab.to}
               end={tab.to === '/'}
-              className={({ isActive }) => `relative flex flex-col items-center justify-center gap-0.5 px-4 py-1.5 min-w-[64px] rounded-2xl transition-colors ${isActive ? 'text-primary' : 'app-muted hover:text-primary/70'}`}
+              className={({ isActive }) => `relative flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 min-w-[52px] rounded-2xl transition-colors ${isActive ? 'text-primary' : 'app-muted hover:text-primary/70'}`}
             >
               {({ isActive }) => (
                 <>
@@ -141,6 +143,7 @@ function Shell() {
             <Route path="/" element={<Home />} />
             <Route path="/prices" element={<MarketPrices />} />
             <Route path="/prices/:country/:cat/:grp" element={<ProductDetail />} />
+            <Route path="/workers" element={<Workers />} />
             <Route path="/listing/:id" element={<ListingDetail />} />
             <Route path="/add" element={<AddListing />} />
             <Route path="/chats" element={<Chats />} />

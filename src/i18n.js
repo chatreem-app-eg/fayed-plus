@@ -45,6 +45,7 @@ const T = {
     // tabs
     tabHome: 'الرئيسية',
     tabPrices: 'الأسعار',
+    tabWorkers: 'فنيين',
     tabAdd: 'أضف عرض',
     tabChats: 'المحادثات',
     tabProfile: 'حسابي',
@@ -170,6 +171,7 @@ const T = {
     tagline: 'Every surplus has value',
     tabHome: 'Home',
     tabPrices: 'Prices',
+    tabWorkers: 'Workers',
     tabAdd: 'Post',
     tabChats: 'Chats',
     tabProfile: 'Profile',
