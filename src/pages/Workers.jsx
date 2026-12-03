@@ -4,6 +4,8 @@ import { useApp } from '../hooks/useApp'
 
 const DATA_URL = `${import.meta.env.BASE_URL}data/repair-workers.json`
 
+const COUNTRY_AR = { EG: 'مصر', MA: 'المغرب' }
+
 export default function Workers() {
   const { settings } = useApp()
   const ar = settings.lang !== 'en'
@@ -23,8 +25,14 @@ export default function Workers() {
   }, [ar])
 
   const rows = doc?.rows || []
-  const country = rows[0]?.country || 'EG'
-  const mine = useMemo(() => rows.filter((r) => r.country === country), [rows, country])
+  const [country, setCountry] = useState('')
+  const countryList = useMemo(() => {
+    const m = new Map()
+    for (const r of rows) m.set(r.country, (m.get(r.country) || 0) + 1)
+    return [...m.entries()]
+  }, [rows])
+  const active = country || countryList[0]?.[0] || 'EG'
+  const mine = useMemo(() => rows.filter((r) => r.country === active), [rows, active])
 
   const specs = useMemo(() => {
     const m = new Map()
@@ -71,6 +79,14 @@ export default function Workers() {
             </span>
           </p>
         </div>
+
+        {countryList.length > 1 && (
+          <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
+            {countryList.map(([code, n]) => (
+              <Chip key={code} active={active === code} onClick={() => setCountry(code)} label={`${COUNTRY_AR[code] || code} ${n}`} />
+            ))}
+          </div>
+        )}
 
         <div className="mt-3 relative">
           <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-secondary" />
