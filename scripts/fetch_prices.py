@@ -341,6 +341,11 @@ def collect_group(job):
             got = []
         for r in got:
             size = parse_size(r['name'])
+            # Unit price only makes sense for weighed/measured goods. For the
+            # non-grocery categories keep a per-piece basis only, so a phone is
+            # never shown as "EGP per kg" because its name contains 128GB.
+            if not grocery and size and size['base_unit'] != 'pc':
+                size = None
             up, basis = unit_price(r['price'], size)
             r.update(
                 query_key=f'{cat_key}/{gkey}',
