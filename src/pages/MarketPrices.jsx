@@ -8,9 +8,9 @@ import { useApp } from '../hooks/useApp'
 import { fetchPrices, groupRows, categoriesOf, unitPriceText, sizeAr, nameAr, fmtDate } from '../lib/market'
 
 const SORTS = [
-  { id: 'value', ar: 'أفضل قيمة', en: 'Best value' },
-  { id: 'price', ar: 'الأرخص', en: 'Cheapest' },
   { id: 'offers', ar: 'أكثر عروض', en: 'Most offers' },
+  { id: 'price', ar: 'الأرخص سعراً', en: 'Lowest price' },
+  { id: 'value', ar: 'سعر الوحدة', en: 'Unit price' },
 ]
 
 export default function MarketPrices() {
@@ -21,7 +21,7 @@ export default function MarketPrices() {
   const [error, setError] = useState('')
   const [cat, setCat] = useState('all')
   const [q, setQ] = useState('')
-  const [sort, setSort] = useState('value')
+  const [sort, setSort] = useState('offers')
 
   useEffect(() => {
     let alive = true
