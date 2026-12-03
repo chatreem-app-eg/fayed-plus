@@ -117,6 +117,37 @@ function SideNav() {
   )
 }
 
+function FloatingActions() {
+  const { t } = useApp()
+  const items = [
+    { to: '/prices', icon: TrendingDown, label: t('tabPrices'), grad: 'linear-gradient(135deg,#059669,#0d9488)' },
+    { to: '/workers', icon: Wrench, label: t('tabWorkers'), grad: 'linear-gradient(135deg,#3b82f6,#06b6d4)' },
+    { to: '/add', icon: PlusCircle, label: t('tabAdd'), grad: 'linear-gradient(135deg,#f59e0b,#f97316)' },
+  ]
+  return (
+    <div className="fixed z-30 end-3 md:end-6 bottom-24 md:bottom-6 flex flex-col items-end gap-2.5">
+      {items.map((it, i) => (
+        <NavLink
+          key={it.to}
+          to={it.to}
+          className="group flex items-center gap-2 rise"
+          style={{ animationDelay: `${120 + i * 70}ms` }}
+        >
+          <span className="pointer-events-none opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 rounded-full bg-black/75 text-white text-[11px] font-extrabold px-2.5 py-1 whitespace-nowrap">
+            {it.label}
+          </span>
+          <span
+            className="w-12 h-12 rounded-2xl text-white shadow-xl shadow-black/20 flex items-center justify-center active:scale-90 hover:scale-105 transition-transform duration-200 ring-1 ring-white/25"
+            style={{ background: it.grad }}
+          >
+            <it.icon className="w-5 h-5" strokeWidth={2.1} />
+          </span>
+        </NavLink>
+      ))}
+    </div>
+  )
+}
+
 function Shell() {
   const { settings } = useApp()
   const { pathname } = useLocation()
@@ -153,6 +184,7 @@ function Shell() {
           </Routes>
         </main>
       </div>
+      {showNav && <FloatingActions />}
       {showNav && <BottomNav />}
     </div>
   )

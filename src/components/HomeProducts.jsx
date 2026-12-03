@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown, Tag, Store } from 'lucide-react'
+import { ChevronDown, Tag, Store, ChevronLeft } from 'lucide-react'
 import { fetchPrices, groupRows, currencyOf, countryOfStore, unitPriceText, sizeAr } from '../lib/market'
 import { useApp } from '../hooks/useApp'
 
@@ -131,7 +131,7 @@ export default function HomeProducts({ cat, query }) {
                       <Link
                         key={g.key}
                         to={`/prices/${countryOfStore(best.store)}/${g.category_key}/${g.key}`}
-                        className="flex items-center gap-2.5 px-3 py-2 hover:bg-primary/5"
+                        className="group flex items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-primary/5"
                       >
                         {g.image ? (
                           <img src={g.image} alt="" className="w-10 h-10 rounded-lg object-contain bg-white shrink-0" loading="lazy" />
@@ -148,9 +148,10 @@ export default function HomeProducts({ cat, query }) {
                             {g.bestUnit && g.bestUnit.unit_price ? ` · ${unitPriceText(g.bestUnit, ar ? 'ar' : 'en')}` : ''}
                           </span>
                         </span>
-                        <span className="shrink-0 text-[10px] font-extrabold text-primary flex items-center gap-0.5">
+                        <span className="shrink-0 flex items-center gap-1 text-[10px] font-extrabold text-primary">
                           <Store className="w-3 h-3" />
                           {g.items.length}
+                          <ChevronLeft className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
                         </span>
                       </Link>
                     )
