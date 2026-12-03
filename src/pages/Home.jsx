@@ -125,7 +125,7 @@ export default function Home() {
           )}
         </div>
 
-        <HomeProducts cat={cat} query={q} />
+        <HomeProducts cat={cat} query={q} listings={listings} />
 
         {/* offers header + nearby toggle */}
         <div className="flex items-center justify-between mb-3 mt-6 rise" style={{ animationDelay: '180ms' }}>
