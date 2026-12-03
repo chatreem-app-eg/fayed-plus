@@ -5,6 +5,7 @@ import Onboarding from './pages/Onboarding'
 import MarketPrices from './pages/MarketPrices'
 import ProductDetail from './pages/ProductDetail'
 import Workers from './pages/Workers'
+import Section from './pages/Section'
 import Home from './pages/Home'
 import ListingDetail from './pages/ListingDetail'
 import AddListing from './pages/AddListing'
@@ -175,6 +176,7 @@ function Shell() {
             <Route path="/prices" element={<MarketPrices />} />
             <Route path="/prices/:country/:cat/:grp" element={<ProductDetail />} />
             <Route path="/workers" element={<Workers />} />
+            <Route path="/section/:id" element={<Section />} />
             <Route path="/listing/:id" element={<ListingDetail />} />
             <Route path="/add" element={<AddListing />} />
             <Route path="/chats" element={<Chats />} />

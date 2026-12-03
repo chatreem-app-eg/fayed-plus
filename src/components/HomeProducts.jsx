@@ -98,9 +98,10 @@ export default function HomeProducts({ cat, query, listings }) {
           const isOpen = needle ? true : open[s.id]
           return (
             <div key={s.id} className="rounded-2xl surface border app-line overflow-hidden">
-              <button
-                onClick={() => setOpen((o) => ({ ...o, [s.id]: !o[s.id] }))}
-                className="w-full flex items-center justify-between px-3 py-3"
+              <Link
+                to={`/section/${s.id}`}
+                onClick={() => needle && setOpen((o) => ({ ...o, [s.id]: !o[s.id] }))}
+                className="w-full flex items-center justify-between px-3 py-3 hover:bg-primary/5 transition-colors"
               >
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span className="font-extrabold app-text text-sm">{ar ? s.ar : s.en}</span>
@@ -115,8 +116,11 @@ export default function HomeProducts({ cat, query, listings }) {
                     </span>
                   )}
                 </span>
-                <ChevronDown className={`w-4 h-4 text-secondary transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-              </button>
+                <span className="flex items-center gap-1 text-[10px] font-extrabold text-primary">
+                  {ar ? 'افتح القسم' : 'Open'}
+                  <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                </span>
+              </Link>
 
               {isOpen && (
                 <div className="border-t app-line divide-y app-line">

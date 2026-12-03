@@ -112,8 +112,8 @@ export default function Home() {
               {CATEGORIES.map(c => (
                 <button
                   key={c.id}
-                  onClick={() => setCat(c.id)}
-                  className={`group flex flex-col items-center gap-2 rounded-3xl p-3 border transition-all duration-200 ${cat === c.id ? 'border-primary bg-primary/10 shadow-lg shadow-primary/10 ring-1 ring-primary/30' : 'surface app-line hover:border-primary/40 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5'}`}
+                  onClick={() => navigate(`/section/${c.id}`)}
+                  className="group flex flex-col items-center gap-2 rounded-3xl p-3 border transition-all duration-200 surface app-line hover:border-primary/40 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5"
                 >
                   <CategoryIcon id={c.id} className="w-14 h-14 rounded-2xl shadow-md transition-transform duration-200 group-hover:scale-105" iconSize="w-7 h-7" />
                   <span className={`text-[11px] leading-tight text-center line-clamp-2 ${cat === c.id ? 'font-extrabold text-primary' : 'font-bold app-text'}`}>
