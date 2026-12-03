@@ -54,8 +54,27 @@ const GRADS = {
   other: 'linear-gradient(135deg,#fb7185,#d946ef)',
 }
 
+// Category id -> icon key (the home/list screens pass the category id, not the icon key)
+const ICON_BY_CATEGORY = {
+  deals: 'handshake',
+  surplus: 'warehouse',
+  clothing: 'shirt',
+  clearance: 'tag',
+  repair: 'wrench',
+  scrap: 'recycle',
+  kitchen: 'chefhat',
+  food: 'basket',
+  supermarket: 'cart',
+  dairy: 'droplet',
+  bakery: 'cookie',
+  electronics: 'smartphone',
+  furniture: 'sofa',
+  equipment: 'hammer',
+  other: 'sparkles',
+}
+
 export function categoryIcon(id) {
-  return ICONS[id] || Package
+  return ICONS[ICON_BY_CATEGORY[id]] || ICONS[id] || Package
 }
 
 export function categoryGrad(id) {
