@@ -17,7 +17,7 @@ export default function Workers() {
 
   useEffect(() => {
     let alive = true
-    fetch(DATA_URL)
+    fetch(DATA_URL, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d) => alive && setDoc(d))
       .catch(() => alive && setErr(ar ? 'تعذر تحميل الدليل' : 'Could not load the directory'))
