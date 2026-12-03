@@ -1,0 +1,79 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  overscroll-behavior: none;
+  font-family: 'Tajawal', system-ui, sans-serif;
+}
+
+:root {
+  /* Day theme — warm cream + emerald + amber gold */
+  --color-bg: 248 246 240;
+  --color-primary: 5 150 105;
+  --color-secondary: 245 158 11;
+
+  --surface: 255 255 255;
+  --surface-2: 243 240 232;
+  --text: 21 34 28;
+  --muted: 100 114 107;
+  --line: 228 224 214;
+  --hero-a: 5 150 105;
+  --hero-b: 4 108 78;
+
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+.dark {
+  /* Night theme — deep green-black */
+  --color-bg: 10 17 14;
+  --color-primary: 16 185 129;
+  --color-secondary: 251 191 36;
+
+  --surface: 20 31 26;
+  --surface-2: 28 42 36;
+  --text: 236 242 238;
+  --muted: 146 163 154;
+  --line: 40 56 49;
+  --hero-a: 6 95 70;
+  --hero-b: 8 61 46;
+}
+
+.font-display {
+  font-family: 'Tajawal', 'Tajawal', sans-serif;
+}
+
+::-webkit-scrollbar { display: none; }
+html { scrollbar-width: none; }
+
+@layer utilities {
+  .surface { background-color: rgb(var(--surface)); }
+  .surface-2 { background-color: rgb(var(--surface-2)); }
+  .app-text { color: rgb(var(--text)); }
+  .app-muted { color: rgb(var(--muted)); }
+  .app-line { border-color: rgb(var(--line)); }
+  .hero-grad {
+    background: linear-gradient(135deg, rgb(var(--hero-a)), rgb(var(--hero-b)));
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+/* staggered page-load reveal */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise {
+  animation: riseIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+.pop { animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
