@@ -7,6 +7,7 @@ import { CATEGORIES } from '../i18n'
 import { maps } from '../lib/maps'
 import ListingCard from '../components/ListingCard'
 import CategoryIcon from '../components/CategoryIcon'
+import HomeProducts from '../components/HomeProducts'
 
 export default function Home() {
   const { settings, t, lang } = useApp()
@@ -123,6 +124,8 @@ export default function Home() {
             </div>
           )}
         </div>
+
+        <HomeProducts cat={cat} query={q} />
 
         {/* offers header + nearby toggle */}
         <div className="flex items-center justify-between mb-3 mt-6 rise" style={{ animationDelay: '180ms' }}>
