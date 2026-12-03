@@ -55,7 +55,8 @@ export function unitPriceText(row, lang = 'ar') {
   const per = UNIT_AR[row.unit_basis] || row.unit_basis
   const val = Number(row.unit_price)
   const shown = val >= 100 ? Math.round(val) : val.toFixed(2)
-  return lang === 'ar' ? `${shown} ج.م / ${per}` : `EGP ${shown} / ${per}`
+  const sym = currencyOf(countryOfStore(row.store), lang === 'ar')
+  return lang === 'ar' ? `${shown} ${sym} / ${per}` : `${sym} ${shown} / ${per}`
 }
 
 /** Group rows into comparable product types. */

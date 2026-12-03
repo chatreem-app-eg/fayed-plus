@@ -106,10 +106,10 @@ export default function ProductDetail() {
               {ar ? 'أفضل قيمة (سعر الوحدة)' : 'Best value (unit price)'}
             </p>
             <p className="font-extrabold text-emerald-800 dark:text-emerald-200 text-sm mt-1">
-              {best.unit_price ? unitPriceText(best, ar ? 'ar' : 'en') : `${best.price} ${ar ? 'ج.م' : 'EGP'}`}
+              {best.unit_price ? unitPriceText(best, ar ? 'ar' : 'en') : `${best.price} ${cur}`}
             </p>
             <p className="text-[11px] text-emerald-700/80 dark:text-emerald-300/80 truncate">
-              {ar ? STORE_META[best.store]?.ar || best.store : best.store} · {best.price} {ar ? 'ج.م' : 'EGP'}
+              {ar ? STORE_META[best.store]?.ar || best.store : best.store} · {best.price} {cur}
             </p>
           </div>
           <div className="rounded-2xl card-bg border border-black/5 p-3">
@@ -118,7 +118,7 @@ export default function ProductDetail() {
               {ar ? 'أرخص سعر' : 'Lowest price'}
             </p>
             <p className="font-extrabold app-text text-sm mt-1">
-              {cheapest.price} {ar ? 'ج.م' : 'EGP'}
+              {cheapest.price} {cur}
             </p>
             <p className="text-[11px] text-secondary truncate">
               {ar ? STORE_META[cheapest.store]?.ar || cheapest.store : cheapest.store}
