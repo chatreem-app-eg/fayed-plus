@@ -1,5 +1,6 @@
 // ── Market price helpers: category order, Arabic size/unit text, grouping ──
 import { supabase } from './supabase'
+import { COUNTRIES } from '../i18n'
 
 export const CATEGORY_ORDER = [
   'pantry', 'dairy', 'drinks', 'bakery-sweets', 'produce', 'meat-fish', 'frozen',
@@ -127,11 +128,30 @@ export const STORE_META = {
     site: 'https://www.jumia.com.eg',
     note_ar: 'متجر إلكتروني — توصيل للمنازل',
     branches_ar: null,
+    country: 'EG',
   },
   'Spinneys Egypt': {
     ar: 'سبينيس مصر',
     site: 'https://spinneys-egypt.com',
     note_ar: 'سوبر ماركت — فروع داخل مصر',
     branches_ar: 'https://spinneys-egypt.com/en/stores',
+    country: 'EG',
   },
+  'Jumia Morocco': {
+    ar: 'جوميا المغرب',
+    site: 'https://www.jumia.ma',
+    note_ar: 'متجر إلكتروني — توصيل داخل المغرب',
+    branches_ar: null,
+    country: 'MA',
+  },
+}
+
+export function countryOfStore(store) {
+  return STORE_META[store]?.country || 'EG'
+}
+
+export function currencyOf(code, ar = true) {
+  const c = COUNTRIES.find((x) => x.code === code)
+  if (!c) return ar ? 'ج.م' : 'EGP'
+  return ar ? c.symbolAr : c.symbolEn
 }

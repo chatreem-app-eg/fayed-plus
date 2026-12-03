@@ -5,13 +5,13 @@ import {
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useApp } from '../hooks/useApp'
-import { groupRows, unitPriceText, sizeAr, fmtDate, STORE_META } from '../lib/market'
+import { groupRows, unitPriceText, sizeAr, fmtDate, STORE_META, countryOfStore, currencyOf } from '../lib/market'
 
 const FIELDS =
   'query_key,label_ar,category_key,category_ar,store,name,price,old_price,url,image,brand,size_text,size_value,size_unit,unit_price,unit_basis,fetched_at'
 
 export default function ProductDetail() {
-  const { cat, grp } = useParams()
+  const { country = 'EG', cat, grp } = useParams()
   const key = `${cat}/${grp}`
   const { lang } = useApp()
   const ar = lang !== 'en'
@@ -28,7 +28,7 @@ export default function ProductDetail() {
       .eq('query_key', key)
       .then(({ data }) => {
         if (!alive) return
-        setRows(data || [])
+        setRows((data || []).filter((r) => countryOfStore(r.store) === country))
         setLoading(false)
       })
     return () => {
@@ -37,6 +37,7 @@ export default function ProductDetail() {
   }, [key])
 
   const group = useMemo(() => (rows.length ? groupRows(rows)[0] : null), [rows])
+  const cur = currencyOf(country, ar)
 
   if (loading) {
     return <p className="text-center text-secondary py-16">{ar ? 'جاري التحميل…' : 'Loading…'}</p>
@@ -164,7 +165,7 @@ export default function ProductDetail() {
                   </div>
                   <div className="text-left shrink-0">
                     <p className="font-extrabold text-primary text-sm">
-                      {r.price} <span className="text-[10px] font-bold">{ar ? 'ج.م' : 'EGP'}</span>
+                      {r.price} <span className="text-[10px] font-bold">{cur}</span>
                     </p>
                     {r.old_price && r.old_price > r.price && (
                       <p className="text-[10px] text-secondary line-through">

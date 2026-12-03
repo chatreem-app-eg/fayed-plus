@@ -140,7 +140,7 @@ function Shell() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/prices" element={<MarketPrices />} />
-            <Route path="/prices/:cat/:grp" element={<ProductDetail />} />
+            <Route path="/prices/:country/:cat/:grp" element={<ProductDetail />} />
             <Route path="/listing/:id" element={<ListingDetail />} />
             <Route path="/add" element={<AddListing />} />
             <Route path="/chats" element={<Chats />} />

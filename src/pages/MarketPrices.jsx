@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Search, TrendingDown, Store, RefreshCw, Info, ArrowUpDown, Sparkles, ChevronLeft, X,
+  Search, Store, RefreshCw, Info, ArrowUpDown, Sparkles, ChevronDown, ChevronLeft, X, Globe,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useApp } from '../hooks/useApp'
-import { fetchPrices, groupRows, categoriesOf, unitPriceText, sizeAr, nameAr, fmtDate } from '../lib/market'
+import { COUNTRIES } from '../i18n'
+import {
+  fetchPrices, groupRows, categoriesOf, unitPriceText, sizeAr, fmtDate, STORE_META,
+  countryOfStore, currencyOf,
+} from '../lib/market'
 
 const SORTS = [
   { id: 'offers', ar: 'أكثر عروض', en: 'Most offers' },
@@ -13,15 +17,29 @@ const SORTS = [
   { id: 'value', ar: 'سعر الوحدة', en: 'Unit price' },
 ]
 
+const NO_DATA_REASON = {
+  SA: { ar: 'لا يوجد متجر سعودي يسمح بالقراءة الآلية حالياً (نون، جرير، إكسترا تحجب القراءة).', en: 'No Saudi store allows automated reading yet.' },
+  AE: { ar: 'لا يوجد متجر إماراتي يسمح بالقراءة الآلية حالياً (نون، كارفور، شرف دي جي تحجب القراءة).', en: 'No UAE store allows automated reading yet.' },
+  KW: { ar: 'لم نجد متجراً كويتياً يسمح بالقراءة الآلية.', en: 'No Kuwaiti store found that allows automated reading.' },
+  QA: { ar: 'لم نجد متجراً قطرياً يسمح بالقراءة الآلية.', en: 'No Qatari store found that allows automated reading.' },
+  BH: { ar: 'لم نجد متجراً بحرينياً يسمح بالقراءة الآلية.', en: 'No Bahraini store found that allows automated reading.' },
+  JO: { ar: 'لم نجد متجراً أردنياً يسمح بالقراءة الآلية.', en: 'No Jordanian store found that allows automated reading.' },
+  IQ: { ar: 'لم نجد متجراً عراقياً يسمح بالقراءة الآلية.', en: 'No Iraqi store found that allows automated reading.' },
+  DZ: { ar: 'لم نجد متجراً جزائرياً يسمح بالقراءة الآلية.', en: 'No Algerian store found that allows automated reading.' },
+  TN: { ar: 'جوميا تونس تمنع كل الزواحف في robots.txt، لذلك لا توجد بيانات حقيقية.', en: 'Jumia Tunisia disallows all bots in robots.txt.' },
+}
+
 export default function MarketPrices() {
   const { lang } = useApp()
   const ar = lang !== 'en'
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [country, setCountry] = useState('EG')
   const [cat, setCat] = useState('all')
   const [q, setQ] = useState('')
   const [sort, setSort] = useState('offers')
+  const [open, setOpen] = useState({})
 
   useEffect(() => {
     let alive = true
@@ -31,7 +49,7 @@ export default function MarketPrices() {
         if (!alive) return
         setRows(data)
         setError('')
-      } catch (e) {
+      } catch {
         if (alive) setError(ar ? 'تعذر تحميل الأسعار — سيتم إعادة المحاولة تلقائياً' : 'Could not load prices, will retry')
       } finally {
         if (alive) setLoading(false)
@@ -48,8 +66,19 @@ export default function MarketPrices() {
     }
   }, [])
 
-  const groups = useMemo(() => groupRows(rows), [rows])
+  const byCountry = useMemo(() => {
+    const m = {}
+    for (const r of rows) {
+      const c = countryOfStore(r.store)
+      ;(m[c] = m[c] || []).push(r)
+    }
+    return m
+  }, [rows])
+
+  const countryRows = byCountry[country] || []
+  const groups = useMemo(() => groupRows(countryRows), [countryRows])
   const cats = useMemo(() => categoriesOf(groups), [groups])
+  const cur = currencyOf(country, ar)
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase()
@@ -64,157 +93,235 @@ export default function MarketPrices() {
     }
     const sorted = [...list]
     if (sort === 'price') sorted.sort((a, b) => a.cheapest.price - b.cheapest.price)
-    else if (sort === 'offers') sorted.sort((a, b) => b.items.length - a.items.length)
-    else
-      sorted.sort((a, b) => {
-        const ua = a.bestUnit?.unit_price ?? Infinity
-        const ub = b.bestUnit?.unit_price ?? Infinity
-        return ua - ub
-      })
+    else if (sort === 'value')
+      sorted.sort((a, b) => (a.bestUnit?.unit_price ?? Infinity) - (b.bestUnit?.unit_price ?? Infinity))
+    else sorted.sort((a, b) => b.items.length - a.items.length)
     return sorted
   }, [groups, cat, q, sort])
 
-  const lastUpdate = rows.length
-    ? rows.reduce((a, b) => (a.fetched_at > b.fetched_at ? a : b)).fetched_at
+  // group the product types into their category sections
+  const sections = useMemo(() => {
+    const m = new Map()
+    for (const g of shown) {
+      const k = g.category_key || 'other'
+      if (!m.has(k)) m.set(k, { key: k, label: g.category_ar || k, types: [] })
+      m.get(k).types.push(g)
+    }
+    return [...m.values()]
+  }, [shown])
+
+  const lastUpdate = countryRows.length
+    ? countryRows.reduce((a, b) => (a.fetched_at > b.fetched_at ? a : b)).fetched_at
     : null
-  const offerCount = rows.length
+
+  const isOpen = (key) => (q.trim() ? true : open[key] ?? sections.length <= 1)
 
   return (
     <div className="h-full overflow-y-auto pb-28">
-      <div className="max-w-5xl mx-auto px-4 pt-4 space-y-4">
+      <div className="max-w-3xl mx-auto px-4 pt-4 space-y-4">
         <div>
           <h1 className="text-xl font-extrabold font-display app-text">{ar ? 'أسعار السوق' : 'Market Prices'}</h1>
           <p className="text-sm text-secondary mt-1">
             {ar
-              ? `${groups.length} نوع منتج · ${offerCount} عرض من المتاجر — قارن السعر وسعر الوحدة (الكيلو/اللتر)`
-              : `${groups.length} product types · ${offerCount} store offers — compare price and unit price`}
+              ? `${groups.length} نوع منتج · ${countryRows.length} عرض من المتاجر — كل منتج داخل قائمته مع سعر الوحدة`
+              : `${groups.length} product types · ${countryRows.length} store offers, each product inside its own list`}
           </p>
         </div>
 
-        <div className="rounded-2xl bg-primary/10 border border-primary/20 p-3 flex gap-2 items-start">
-          <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-          <div className="text-xs leading-5 app-text">
-            <p className="font-bold">{ar ? 'أسعار حقيقية من المواقع الرسمية' : 'Real prices from official store sites'}</p>
-            <p className="text-secondary">
-              {ar
-                ? 'تُجمع تلقائياً من جوميا مصر وسبينيس مصر كل 6 ساعات. كل صف يعرض المنتج بحجمه الحقيقي وسعر الوحدة، والسعر النهائي عند المتجر هو المرجع.'
-                : 'Collected automatically from Jumia Egypt and Spinneys Egypt every 6 hours. Each row shows the real pack size and unit price; the store checkout price is final.'}
-            </p>
-            {lastUpdate && (
-              <p className="mt-1 font-bold text-primary flex items-center gap-1">
-                <RefreshCw className="w-3.5 h-3.5" />
-                {ar ? 'آخر تحديث: ' : 'Last update: '}
-                {fmtDate(lastUpdate, ar ? 'ar' : 'en')}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="relative">
-          <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-secondary" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={ar ? 'ابحث عن منتج… سكر، أرز، موبايل، كنبة' : 'Search a product… sugar, rice, phone'}
-            className="w-full rounded-xl border app-line bg-[rgb(var(--surface))] app-text ps-9 pe-9 py-2.5 text-sm outline-none focus:border-primary"
-          />
-          {q && (
-            <button onClick={() => setQ('')} className="absolute top-1/2 -translate-y-1/2 end-3 text-secondary" aria-label="clear">
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-
-        <div className="-mx-4 px-4 overflow-x-auto">
-          <div className="flex gap-2 w-max pb-1">
-            <Chip active={cat === 'all'} onClick={() => setCat('all')} label={ar ? 'الكل' : 'All'} count={groups.length} />
-            {cats.map((c) => (
-              <Chip key={c.key} active={cat === c.key} onClick={() => setCat(c.key)} label={c.label} count={c.count} />
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <ArrowUpDown className="w-4 h-4 text-secondary shrink-0" />
-          <div className="flex gap-1.5 flex-wrap">
-            {SORTS.map((s) => (
+        <div className="flex items-center gap-2 overflow-x-auto -mx-4 px-4 pb-1">
+          <Globe className="w-4 h-4 text-secondary shrink-0" />
+          {COUNTRIES.map((c) => {
+            const n = (byCountry[c.code] || []).length
+            const active = country === c.code
+            return (
               <button
-                key={s.id}
-                onClick={() => setSort(s.id)}
-                className={`text-xs font-bold rounded-full px-3 py-1.5 border transition-colors ${
-                  sort === s.id ? 'bg-primary text-white border-primary' : 'app-line app-text hover:border-primary/50'
+                key={c.code}
+                onClick={() => { setCountry(c.code); setCat('all') }}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold border flex items-center gap-1 ${
+                  active ? 'bg-primary text-white border-primary' : 'app-line app-text hover:border-primary/50'
                 }`}
               >
-                {ar ? s.ar : s.en}
+                <span>{c.flag}</span>
+                {ar ? c.ar : c.en}
+                <span className={`text-[10px] ${active ? 'text-white/80' : n ? 'text-secondary' : 'text-red-400'}`}>{n || '—'}</span>
               </button>
-            ))}
-          </div>
-          <span className="ms-auto text-xs text-secondary">{shown.length}</span>
+            )
+          })}
         </div>
+
+        {!loading && countryRows.length === 0 && (
+          <div className="rounded-2xl card-bg border border-black/5 p-5 text-center space-y-2">
+            <p className="font-extrabold app-text">
+              {ar ? 'لا توجد أسعار حقيقية لهذا البلد بعد' : 'No real prices for this country yet'}
+            </p>
+            <p className="text-xs text-secondary leading-6">
+              {(NO_DATA_REASON[country] || { ar: 'لم نجد متجراً يسمح بالقراءة الآلية.', en: 'No readable store found.' })[ar ? 'ar' : 'en']}
+            </p>
+            <p className="text-[11px] text-secondary">
+              {ar
+                ? 'لن نضع أسعاراً وهمية. عند توفر متجر يسمح بالقراءة الآلية سيُضاف هنا تلقائياً.'
+                : 'We will not show invented prices. A readable store will be added here automatically.'}
+            </p>
+          </div>
+        )}
+
+        {countryRows.length > 0 && (
+          <>
+            <div className="rounded-2xl bg-primary/10 border border-primary/20 p-3 flex gap-2 items-start">
+              <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+              <div className="text-xs leading-5 app-text">
+                <p className="font-bold">{ar ? 'أسعار حقيقية من المواقع الرسمية' : 'Real prices from official store sites'}</p>
+                <p className="text-secondary">
+                  {ar
+                    ? 'تُجمع تلقائياً من صفحات المتاجر العامة التي يسمح robots.txt بقراءتها، كل 6 ساعات. كل سعر بحجم العبوة وسعر الوحدة، والسعر النهائي عند المتجر هو المرجع.'
+                    : 'Collected automatically from public store pages their robots.txt allows, every 6 hours.'}
+                </p>
+                {lastUpdate && (
+                  <p className="mt-1 font-bold text-primary flex items-center gap-1">
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    {ar ? 'آخر تحديث: ' : 'Last update: '}{fmtDate(lastUpdate, ar ? 'ar' : 'en')}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="relative">
+              <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-secondary" />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={ar ? 'ابحث عن منتج… سكر، أرز، موبايل' : 'Search a product…'}
+                className="w-full rounded-xl border app-line bg-[rgb(var(--surface))] app-text ps-9 pe-9 py-2.5 text-sm outline-none focus:border-primary"
+              />
+              {q && (
+                <button onClick={() => setQ('')} className="absolute top-1/2 -translate-y-1/2 end-3 text-secondary" aria-label="clear">
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="-mx-4 px-4 overflow-x-auto">
+              <div className="flex gap-2 w-max pb-1">
+                <Chip active={cat === 'all'} onClick={() => setCat('all')} label={ar ? 'الكل' : 'All'} count={groups.length} />
+                {cats.map((c) => (
+                  <Chip key={c.key} active={cat === c.key} onClick={() => setCat(c.key)} label={c.label} count={c.count} />
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <ArrowUpDown className="w-4 h-4 text-secondary shrink-0" />
+              <div className="flex gap-1.5 flex-wrap">
+                {SORTS.map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => setSort(s.id)}
+                    className={`text-xs font-bold rounded-full px-3 py-1.5 border transition-colors ${
+                      sort === s.id ? 'bg-primary text-white border-primary' : 'app-line app-text hover:border-primary/50'
+                    }`}
+                  >
+                    {ar ? s.ar : s.en}
+                  </button>
+                ))}
+              </div>
+              <span className="ms-auto text-xs text-secondary">{shown.length}</span>
+            </div>
+          </>
+        )}
 
         {loading && <p className="text-center text-secondary py-10">{ar ? 'جاري تحميل الأسعار…' : 'Loading prices…'}</p>}
         {error && <p className="text-center text-red-500 py-4 text-sm">{error}</p>}
-        {!loading && !shown.length && !error && (
-          <p className="text-center text-secondary py-10">{ar ? 'لا توجد نتائج' : 'No results'}</p>
-        )}
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {shown.map((g) => (
-            <Link
-              key={g.key}
-              to={`/prices/${g.category_key}/${g.key.split('/')[1]}`}
-              className="rounded-2xl card-bg border border-black/5 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow"
-            >
-              <div className="relative h-32 bg-white flex items-center justify-center p-2">
-                {g.image ? (
-                  <img src={g.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
-                ) : (
-                  <Store className="w-8 h-8 text-secondary/40" />
-                )}
-                {g.items.length > 1 && (
-                  <span className="absolute top-1.5 end-1.5 text-[10px] font-extrabold bg-black/70 text-white rounded-full px-1.5 py-0.5 flex items-center gap-0.5">
-                    <Store className="w-2.5 h-2.5" />
-                    {g.stores.length}
-                  </span>
-                )}
-              </div>
-              <div className="p-2.5 flex-1 flex flex-col gap-1">
-                <p className="text-sm font-extrabold app-text leading-snug line-clamp-2">{g.label_ar}</p>
-                <p className="text-[11px] text-secondary truncate" dir="ltr">
-                  {g.bestUnit?.name || g.cheapest.name}
-                </p>
-                <div className="mt-auto pt-1">
-                  <p className="font-extrabold text-primary text-sm">
-                    {g.cheapest.price} <span className="text-[11px] font-bold">{ar ? 'ج.م' : 'EGP'}</span>
-                  </p>
-                  {g.bestUnit?.unit_price ? (
-                    <p className="text-[11px] font-bold text-emerald-600 flex items-center gap-0.5">
-                      <Sparkles className="w-3 h-3" />
-                      {unitPriceText(g.bestUnit, ar ? 'ar' : 'en')}
-                    </p>
-                  ) : (
-                    <p className="text-[11px] text-secondary">{g.stores.length} {ar ? 'متجر' : 'store(s)'}</p>
-                  )}
+        {/* one section per category, one list per product, every offer shown */}
+        {sections.map((sec) => {
+          const opened = isOpen(sec.key)
+          return (
+            <div key={sec.key} className="rounded-2xl card-bg border border-black/5 shadow-sm overflow-hidden">
+              <button
+                onClick={() => setOpen((o) => ({ ...o, [sec.key]: !opened }))}
+                className="w-full px-4 py-3 flex items-center gap-2 border-b border-black/5"
+              >
+                <ChevronDown className={`w-4 h-4 text-secondary transition-transform ${opened ? '' : 'rotate-90 rtl:-rotate-90'}`} />
+                <span className="font-extrabold app-text text-sm">{sec.label}</span>
+                <span className="text-[11px] text-secondary ms-auto">
+                  {sec.types.length} {ar ? 'نوع' : 'types'} · {sec.types.reduce((n, g) => n + g.items.length, 0)} {ar ? 'عرض' : 'offers'}
+                </span>
+              </button>
+
+              {opened && (
+                <div className="divide-y divide-black/5">
+                  {sec.types.map((g) => (
+                    <div key={g.key} className="px-3 py-3">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Link
+                          to={`/prices/${country}/${g.category_key}/${g.key.split('/')[1]}`}
+                          className="font-extrabold app-text text-sm flex items-center gap-1"
+                        >
+                          {g.label_ar}
+                          <ChevronLeft className="w-3.5 h-3.5 text-secondary" />
+                        </Link>
+                        <span className="text-[10px] text-secondary">
+                          {g.items.length} {ar ? 'عرض' : 'offers'}
+                        </span>
+                        {g.bestUnit && (
+                          <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-0.5">
+                            <Sparkles className="w-3 h-3" />
+                            {unitPriceText(g.bestUnit, ar ? 'ar' : 'en')}
+                          </span>
+                        )}
+                      </div>
+                      <ul className="space-y-1.5">
+                        {g.items.map((r, i) => (
+                          <li key={r.url || i} className="flex items-center gap-2 rounded-xl surface-2 px-2 py-1.5">
+                            <div className="w-9 h-9 shrink-0 bg-white rounded-lg flex items-center justify-center p-0.5 border border-black/5">
+                              {r.image ? <img src={r.image} alt="" loading="lazy" className="max-h-full max-w-full object-contain" /> : null}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[11px] font-bold app-text truncate">
+                                {g.label_ar}{sizeAr(r) ? ` · ${sizeAr(r)}` : ''}
+                              </p>
+                              <p className="text-[10px] text-secondary truncate" dir="ltr">{r.name}</p>
+                              <p className="text-[10px] text-secondary">
+                                {ar ? STORE_META[r.store]?.ar || r.store : r.store}
+                                {r.unit_price && r.unit_basis === g.basis ? ` · ${unitPriceText(r, ar ? 'ar' : 'en')}` : ''}
+                              </p>
+                            </div>
+                            <div className="text-left shrink-0">
+                              <p className="font-extrabold text-primary text-xs">
+                                {r.price} <span className="text-[9px]">{cur}</span>
+                              </p>
+                              {i === 0 && g.items.length > 1 && (
+                                <span className="text-[9px] font-bold text-emerald-600">{ar ? 'أفضل قيمة' : 'best'}</span>
+                              )}
+                            </div>
+                            {r.url && (
+                              <a href={r.url} target="_blank" rel="noreferrer" className="text-secondary shrink-0" aria-label="open">
+                                <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                              </a>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            </Link>
-          ))}
-        </div>
+              )}
+            </div>
+          )
+        })}
 
         <div className="rounded-2xl card-bg border border-black/5 p-4 text-xs text-secondary leading-6">
           <p className="font-bold app-text mb-1">{ar ? 'عن البيانات' : 'About the data'}</p>
           {ar ? (
             <>
-              <p>• المصادر: جوميا مصر وسبينيس مصر — المواقع الرسمية، قراءة عامة مسموح بها في robots.txt.</p>
-              <p>• التحديث تلقائي كل 6 ساعات، والصور والأسماء والحجوم من صفحات المتاجر نفسها.</p>
-              <p>• سعر الوحدة محسوب من سعر المنتج ÷ حجم العبوة (كجم / لتر / قطعة) للمقارنة العادلة بين الأحجام.</p>
-              <p>• متاجر أخرى (كارفور، طلبات مارت، هايبر وان، رابيت، بريدفاست، كازيون) تمنع القراءة الآلية، لذلك غير مشمولة.</p>
+              <p>• مصر: جوميا مصر + سبينيس مصر. المغرب: جوميا المغرب (بالدرهم).</p>
+              <p>• لا تُعرض أي أسعار لبلد لا يوجد فيه متجر يسمح بالقراءة الآلية — لا بيانات وهمية.</p>
+              <p>• سعر الوحدة = سعر المنتج ÷ حجم العبوة (كجم / لتر / قطعة)، ويُقارن داخل نفس النوع فقط.</p>
             </>
           ) : (
             <>
-              <p>• Sources: Jumia Egypt and Spinneys Egypt, public pages their robots.txt allows.</p>
-              <p>• Refreshed automatically every 6 hours; images, names and sizes come from the store pages.</p>
-              <p>• Unit price = price ÷ pack size (kg / L / piece) for a fair comparison across sizes.</p>
+              <p>• Egypt: Jumia Egypt + Spinneys Egypt. Morocco: Jumia Morocco (MAD).</p>
+              <p>• No prices are shown for a country without a readable store — no invented data.</p>
             </>
           )}
         </div>
