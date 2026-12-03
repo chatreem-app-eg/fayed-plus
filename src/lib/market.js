@@ -75,13 +75,17 @@ export function groupRows(rows) {
     g.items.push(r)
   }
   for (const g of map.values()) {
+    // The comparable unit for this product type: kg, litre or piece.
+    const counts = {}
+    for (const i of g.items) if (i.unit_basis) counts[i.unit_basis] = (counts[i.unit_basis] || 0) + 1
+    g.basis = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || null
     g.items.sort((a, b) => {
-      const ua = a.unit_price ?? Infinity
-      const ub = b.unit_price ?? Infinity
-      if (ua !== ub) return ua - ub
+      const sa = a.unit_basis === g.basis && a.unit_price ? a.unit_price : Infinity
+      const sb = b.unit_basis === g.basis && b.unit_price ? b.unit_price : Infinity
+      if (sa !== sb) return sa - sb
       return a.price - b.price
     })
-    const withUnit = g.items.filter((i) => i.unit_price)
+    const withUnit = g.items.filter((i) => i.unit_price && i.unit_basis === g.basis)
     g.bestUnit = withUnit[0] || null
     g.cheapest = g.items.reduce((a, b) => (b.price < a.price ? b : a), g.items[0])
     g.stores = [...new Set(g.items.map((i) => i.store))]

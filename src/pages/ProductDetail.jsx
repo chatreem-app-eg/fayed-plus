@@ -159,7 +159,7 @@ export default function ProductDetail() {
                     </p>
                     <p className="text-[11px] text-secondary mt-0.5">
                       {sizeAr(r) && <span className="font-bold">{sizeAr(r)}</span>}
-                      {r.unit_price ? ` · ${unitPriceText(r, ar ? 'ar' : 'en')}` : ''}
+                      {r.unit_price && r.unit_basis === group.basis ? ` · ${unitPriceText(r, ar ? 'ar' : 'en')}` : ''}
                     </p>
                   </div>
                   <div className="text-left shrink-0">
