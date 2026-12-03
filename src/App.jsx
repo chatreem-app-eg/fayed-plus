@@ -3,6 +3,7 @@ import { Home as HomeIcon, PlusCircle, MessageCircle, User, Moon, Sun, TrendingD
 import { AppProvider, useApp } from './hooks/useApp'
 import Onboarding from './pages/Onboarding'
 import MarketPrices from './pages/MarketPrices'
+import ProductDetail from './pages/ProductDetail'
 import Home from './pages/Home'
 import ListingDetail from './pages/ListingDetail'
 import AddListing from './pages/AddListing'
@@ -139,6 +140,7 @@ function Shell() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/prices" element={<MarketPrices />} />
+            <Route path="/prices/:cat/:grp" element={<ProductDetail />} />
             <Route path="/listing/:id" element={<ListingDetail />} />
             <Route path="/add" element={<AddListing />} />
             <Route path="/chats" element={<Chats />} />
