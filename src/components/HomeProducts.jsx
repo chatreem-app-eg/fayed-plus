@@ -32,14 +32,16 @@ export default function HomeProducts({ cat, query }) {
   const [loading, setLoading] = useState(true)
   const [open, setOpen] = useState({})
 
+  const country = settings.country || 'EG'
+
   useEffect(() => {
     let alive = true
     fetchPrices()
-      .then((rows) => alive && setGroups(groupRows(rows)))
+      .then((rows) => alive && setGroups(groupRows(rows.filter((r) => countryOfStore(r.store) === country))))
       .catch(() => alive && setGroups([]))
       .finally(() => alive && setLoading(false))
     return () => { alive = false }
-  }, [])
+  }, [country])
 
   const allowed = cat === 'all' ? null : MAP[cat] || []
 
@@ -130,7 +132,7 @@ export default function HomeProducts({ cat, query }) {
                     return (
                       <Link
                         key={g.key}
-                        to={`/prices/${countryOfStore(best.store)}/${g.category_key}/${g.key}`}
+                        to={`/prices/${country}/${g.category_key}/${g.key}`}
                         className="group flex items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-primary/5"
                       >
                         {g.image ? (
