@@ -6,6 +6,7 @@ import CategoryIcon from '../components/CategoryIcon'
 import { fetchPrices, groupRows, currencyOf, countryOfStore, unitPriceText, sizeAr } from '../lib/market'
 import { useLiveShared } from '../lib/useLive'
 import { useApp } from '../hooks/useApp'
+import ClothingCatalog, { clothingMatches } from '../components/ClothingCatalog'
 import { SECTION_PRICE_MAP } from '../lib/sections'
 
 const MAP = SECTION_PRICE_MAP
@@ -72,7 +73,7 @@ export default function Section() {
           <div className="min-w-0">
             <h1 className="font-display font-extrabold app-text text-xl">{ar ? cat.ar : cat.en}</h1>
             <p className="app-muted text-[11px] font-bold mt-0.5">
-              {userItems.length} {ar ? 'عرض مستخدم' : 'user offers'} · {prods.length} {ar ? 'نوع بأسعار' : 'priced types'}
+              {id === 'clothing' ? `${clothingMatches('').length} ${ar ? 'قطعة · ' : 'items · '}` : ''}{userItems.length} {ar ? 'عرض مستخدم' : 'user offers'} · {prods.length} {ar ? 'نوع بأسعار' : 'priced types'}
             </p>
           </div>
         </div>
@@ -97,6 +98,8 @@ export default function Section() {
             <ChevronRight className="w-4 h-4 rotate-180" />
           </Link>
         )}
+
+        {id === 'clothing' && <ClothingCatalog ar={ar} needle={needle} />}
 
         {userItems.length > 0 && (
           <div className="mt-4">

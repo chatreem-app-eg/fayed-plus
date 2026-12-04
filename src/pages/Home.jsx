@@ -6,6 +6,7 @@ import { useApp } from '../hooks/useApp'
 import { CATEGORIES } from '../i18n'
 import { fetchPrices, groupRows, countryOfStore } from '../lib/market'
 import { SECTION_PRICE_MAP, SECTION_GROUPS } from '../lib/sections'
+import { CLOTHING_ITEMS } from '../lib/clothing'
 import CategoryIcon from '../components/CategoryIcon'
 import HomeProducts from '../components/HomeProducts'
 
@@ -33,7 +34,7 @@ export default function Home() {
         (l) => l.category === c.id && l.status !== 'sold' && (!l.country || l.country === country)).length
       const allowed = SECTION_PRICE_MAP[c.id] || []
       const prods = allowed.length ? groups.filter((g) => allowed.includes(g.category_key)).length : 0
-      out[c.id] = { offers, prods }
+      out[c.id] = { offers, prods: c.id === 'clothing' ? CLOTHING_ITEMS.length : prods, items: c.id === 'clothing' }
     }
     return out
   }, [listings, groups, country])
@@ -105,7 +106,7 @@ export default function Home() {
                         <span className="flex-1 min-w-0">
                           <span className="block font-extrabold app-text text-[13px] truncate">{ar ? c.ar : c.en}</span>
                           <span className="block text-[11px] app-muted font-bold truncate">
-                            {n.offers} {ar ? 'عرض' : 'offers'}{(SECTION_PRICE_MAP[id] || []).length ? ` · ${n.prods} ${ar ? 'منتج بسعر' : 'priced'}` : ''}
+                            {n.offers} {ar ? 'عرض' : 'offers'}{n.items ? ` · ${n.prods} ${ar ? 'قطعة' : 'items'}` : (SECTION_PRICE_MAP[id] || []).length ? ` · ${n.prods} ${ar ? 'منتج بسعر' : 'priced'}` : ''}
                           </span>
                         </span>
                         <ChevronLeft className="w-4 h-4 app-muted shrink-0 rtl:rotate-0 ltr:rotate-180" />
