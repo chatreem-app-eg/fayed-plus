@@ -6,18 +6,9 @@ import CategoryIcon from '../components/CategoryIcon'
 import { fetchPrices, groupRows, currencyOf, countryOfStore, unitPriceText, sizeAr } from '../lib/market'
 import { useLiveShared } from '../lib/useLive'
 import { useApp } from '../hooks/useApp'
+import { SECTION_PRICE_MAP } from '../lib/sections'
 
-const MAP = {
-  supermarket: ['pantry', 'drinks', 'frozen', 'cleaning', 'personal', 'baby', 'pets'],
-  dairy: ['dairy'],
-  bakery: ['bakery-sweets'],
-  food: ['produce', 'meat-fish'],
-  electronics: ['electronics', 'appliances'],
-  furniture: ['furniture'],
-  equipment: ['equipment'],
-  clothing: ['clothing'],
-  other: ['other'],
-}
+const MAP = SECTION_PRICE_MAP
 
 export default function Section() {
   const { id } = useParams()
@@ -95,6 +86,17 @@ export default function Section() {
             className="w-full h-11 rounded-2xl surface border app-line ps-9 pe-3 text-sm font-bold app-text outline-none focus:ring-2 ring-primary/30"
           />
         </div>
+
+        {id === 'repair' && (
+          <Link to="/workers" className="mt-4 flex items-center gap-3 rounded-2xl hero-grad text-white p-3.5 shadow-md">
+            <span className="text-2xl">🔧</span>
+            <span className="flex-1">
+              <span className="block font-extrabold text-sm">{ar ? 'دليل الفنيين والورش' : 'Workers & workshops directory'}</span>
+              <span className="block text-[11px] text-white/85 font-bold">{ar ? 'مصر والمغرب، اتصال مباشر' : 'Egypt & Morocco, call directly'}</span>
+            </span>
+            <ChevronRight className="w-4 h-4 rotate-180" />
+          </Link>
+        )}
 
         {userItems.length > 0 && (
           <div className="mt-4">

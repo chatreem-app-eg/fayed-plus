@@ -4,19 +4,10 @@ import { ChevronDown, Tag, Store, MapPin, PackagePlus } from 'lucide-react'
 import { fetchPrices, groupRows, currencyOf, countryOfStore, unitPriceText, sizeAr } from '../lib/market'
 import { CATEGORIES } from '../i18n'
 import { useApp } from '../hooks/useApp'
+import { SECTION_PRICE_MAP } from '../lib/sections'
 
 // Home category id -> market-price category keys that belong in that section.
-const MAP = {
-  supermarket: ['pantry', 'drinks', 'frozen', 'cleaning', 'personal', 'baby', 'pets'],
-  dairy: ['dairy'],
-  bakery: ['bakery-sweets'],
-  food: ['produce', 'meat-fish'],
-  electronics: ['electronics', 'appliances'],
-  furniture: ['furniture'],
-  equipment: ['equipment'],
-  clothing: ['clothing'],
-  other: ['other'],
-}
+const MAP = SECTION_PRICE_MAP
 
 export default function HomeProducts({ cat, query, listings }) {
   const { settings } = useApp()
