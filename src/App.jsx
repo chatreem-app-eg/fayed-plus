@@ -186,7 +186,6 @@ function Shell() {
           </Routes>
         </main>
       </div>
-      {showNav && <FloatingActions />}
       {showNav && <BottomNav />}
     </div>
   )
