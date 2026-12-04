@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Search, MapPin, PackagePlus, TrendingDown, Wrench, ChevronLeft } from 'lucide-react'
+import { Search, MapPin, PackagePlus, TrendingDown, Wrench, ChevronLeft, Clock } from 'lucide-react'
 import { useLiveShared } from '../lib/useLive'
 import { useApp } from '../hooks/useApp'
 import { CATEGORIES } from '../i18n'
 import { fetchPrices, groupRows, countryOfStore } from '../lib/market'
 import { SECTION_PRICE_MAP, SECTION_GROUPS } from '../lib/sections'
 import { CLOTHING_ITEMS } from '../lib/clothing'
+import { SOON_ITEMS } from '../lib/soon'
 import CategoryIcon from '../components/CategoryIcon'
 import HomeProducts from '../components/HomeProducts'
 
@@ -87,6 +88,17 @@ export default function Home() {
                 </Link>
               ))}
             </div>
+
+            <Link to="/soon" className="mb-5 flex items-center gap-3 rounded-3xl surface border app-line p-3 active:scale-[0.99] transition-transform">
+              <span className="w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-sm shrink-0" style={{ background: 'linear-gradient(135deg,#8b5cf6,#6366f1)' }}>
+                <Clock className="w-6 h-6" strokeWidth={1.9} />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-extrabold app-text text-[13px]">{ar ? 'قريباً' : 'Coming soon'}</span>
+                <span className="block text-[11px] app-muted font-bold">{SOON_ITEMS.length} {ar ? 'تشكيلات قادمة' : 'upcoming collections'}</span>
+              </span>
+              <ChevronLeft className="w-4 h-4 app-muted shrink-0 ltr:rotate-180" />
+            </Link>
 
             {SECTION_GROUPS.map((g) => (
               <section key={g.id} className="mb-5">

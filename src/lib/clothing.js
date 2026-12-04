@@ -50,4 +50,10 @@ export const CLOTHING_ITEMS = [
   { id: 'tee-54-black', price: 500, sub: 'tees', img: 'clothing/tee-54-black.jpg',
     ar: 'تيشرت 54', en: '54 T-shirt',
     colorAr: 'أسود', colorEn: 'Black', note_ar: 'شعار 54 أصفر نيون على الصدر', note_en: 'Neon-yellow 54 chest logo' },
+  { id: 'tee-japan-white', sub: 'tees', price: 500, img: 'clothing/tee-japan-white.jpg',
+    ar: 'تيشرت شمس يابانية 仲間', en: 'Japanese red sun 仲間 T-shirt',
+    colorAr: 'أبيض', colorEn: 'White', note_ar: 'طبعة شمس حمراء وموجة وأغصان كرز على الصدر', note_en: 'Red sun, brush wave and cherry branch print on the chest' },
+  { id: 'sweat-verto-grey', sub: 'sets', img: 'clothing/sweat-verto-grey.jpg',
+    ar: 'سويتشيرت نص سوستة VERTO', en: 'VERTO half-zip sweatshirt',
+    colorAr: 'رمادي فاتح', colorEn: 'Light grey', note_ar: 'شعار طائر VERTO صغير على الصدر', note_en: 'Small VERTO bird logo on the chest' },
 ]
